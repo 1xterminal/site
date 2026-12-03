@@ -3,7 +3,7 @@ import { setSoundEnabled, unlockAudio } from '../shared/audio'
 
 export function useSoundPreference() {
   const [soundOn, setSoundOn] = useState(() => {
-    try { return window.localStorage.getItem('portfolio-sound') === 'on' } catch { return false }
+    try { return window.localStorage.getItem('portfolio-sound') !== 'off' } catch { return true }
   })
   useEffect(() => {
     setSoundEnabled(soundOn)

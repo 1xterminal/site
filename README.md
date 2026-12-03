@@ -2,6 +2,8 @@
 
 personal portfolio. windows longhorn curtains + media center / xmb vibes.
 
+live: https://site.jejevier1337.workers.dev/
+
 ![1xterminal portfolio](public/social-preview.png)
 
 ## built with

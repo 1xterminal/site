@@ -67,7 +67,7 @@ try {
   }
   const contact = page.getByRole('link', { name: 'GitHub', exact: true })
   assert.equal(await contact.getAttribute('href'), 'https://github.com/1xterminal')
-  await page.getByRole('button', { name: 'Sound off', exact: true }).focus()
+  await page.getByRole('button', { name: 'Sound on', exact: true }).focus()
   await page.keyboard.press('Tab')
   assert.equal(await contact.evaluate(el => el === document.activeElement), true, 'Contact remains in normal keyboard order')
   assert.deepEqual(await contact.evaluate(el => { const css = getComputedStyle(el); return [css.color, css.textDecorationLine, css.outlineWidth, css.backgroundColor] }), ['rgb(255, 255, 255)', 'underline', '2px', 'rgba(0, 0, 0, 0)'])
