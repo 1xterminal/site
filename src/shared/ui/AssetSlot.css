@@ -1,0 +1,5 @@
+.asset-slot { min-width: 0; margin: 0; }
+.asset-slot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; border: 1px solid #96c7e852; border-radius: 4px; background: #071936cc; box-shadow: inset 0 1px #e8f7ff26, 0 8px 24px #01081845; }
+.asset-slot figcaption { margin-top: .6rem; color: #c9dced; font-size: .8em; line-height: 1.5; }
+.asset-portrait { width: min(100%, 240px); margin-inline: auto; }
+.asset-portrait img { aspect-ratio: 9 / 16; }

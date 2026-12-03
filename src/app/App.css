@@ -1,0 +1,39 @@
+#root { min-height: 100svh; }
+:root { view-transition-name: backdrop; }
+.media-center {
+  --ease: cubic-bezier(.22, .7, .25, 1);
+  position: relative;
+  height: 100svh;
+  overflow: clip;
+  container-type: inline-size;
+  isolation: isolate;
+  background: #061128;
+}
+.categories { view-transition-name: menu-categories; }
+.library-toolbar h1 { view-transition-name: library-title; }
+.library-browse { view-transition-name: library-action; }
+.library-spotlight { view-transition-name: library-info; }
+.library-media { view-transition-name: library-wall; }
+.library-footer { view-transition-name: library-footer; }
+@keyframes content-enter { from { opacity: 0; transform: translateX(100px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes content-leave { to { opacity: 0; transform: translateX(-100px) scale(1.04); } }
+@keyframes content-back-enter { from { opacity: 0; transform: translateX(-100px) scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes content-back-leave { to { opacity: 0; transform: translateX(100px) scale(.96); } }
+@keyframes backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+::view-transition-group(*) { animation: none; }
+::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { pointer-events: none; }
+::view-transition-old(*), ::view-transition-new(*) { mix-blend-mode: normal; animation-duration: .36s; animation-timing-function: cubic-bezier(.2, .65, .3, 1); animation-fill-mode: both; }
+::view-transition-new(*) { animation-name: content-enter; animation-delay: .06s; }
+::view-transition-old(*) { animation-name: content-leave; animation-duration: .24s; }
+:root[data-navigation-direction="back"]::view-transition-new(*) { animation-name: content-back-enter; }
+:root[data-navigation-direction="back"]::view-transition-old(*) { animation-name: content-back-leave; }
+::view-transition-old(backdrop) { animation: none; }
+::view-transition-new(backdrop) { animation-name: backdrop-enter; animation-delay: 0s; }
+::view-transition-new(library-wall), ::view-transition-new(page-body) { animation-delay: .1s; }
+::view-transition-new(library-footer) { animation-delay: .14s; }
+.page-motion-fallback .menu-screen, .page-motion-fallback .project-library, .page-motion-fallback .media-page { animation: content-enter .36s var(--ease) both; }
+:root[data-navigation-direction="back"] .page-motion-fallback :is(.menu-screen, .project-library, .media-page) { animation-name: content-back-enter; }
+.motion-off .menu-screen, .motion-off .project-library, .motion-off .media-page { animation: none; }
+.media-center :is(button, a) { -webkit-tap-highlight-color: transparent; }
+.media-center :is(button, a):active:not(:disabled) { filter: brightness(1.2); }
+.media-center button:disabled { cursor: default; }

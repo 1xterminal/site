@@ -1,0 +1,35 @@
+.project-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: white;
+  background: radial-gradient(ellipse at 0 0, #7c9ec440, transparent 65%), linear-gradient(145deg, #22456c, #0a1730);
+  text-align: left;
+}
+.project-cover.cover-kostly { background: radial-gradient(ellipse at 0 0, #cde7ff44, transparent 65%), linear-gradient(145deg, #325df0, #102047); }
+.project-cover.cover-iofestival { background: radial-gradient(ellipse at 0 0, #b3a0cb30, transparent 65%), linear-gradient(145deg, #392955, #111b36); }
+.project-cover.cover-gainers { color: #102244; background: radial-gradient(ellipse at 18% 0%, #ffffff, transparent 62%), linear-gradient(145deg, #f3f6fd, #cfd9ec); }
+.project-cover.cover-monkeypos { color: #132955; background: radial-gradient(ellipse at 18% 0%, #fffdf7, transparent 62%), linear-gradient(145deg, #f5f1e5, #d6cfbd); }
+.project-cover.cover-breeze { background: linear-gradient(145deg, #274554, #081320); }
+.cover-logo { max-width: 78%; max-height: 35%; margin-bottom: 12%; object-fit: contain; }
+.cover-kostly .cover-logo { border-radius: 18%; max-height: 45%; box-shadow: 0 6px 18px #0003; }
+.cover-iofestival .cover-logo { max-height: 48%; }
+.project-mosaic { display: flex; align-items: center; justify-content: center; gap: .35cqw; width: 16.5cqw; height: 7cqw; perspective: 500px; }
+.project-mosaic .project-cover { width: 2.5cqw; height: 3.5cqw; border: 1px solid #b8d7f03b; box-shadow: 0 3px 8px #0007; opacity: .65; transform: rotateY(12deg); }
+.project-mosaic .project-cover:nth-child(2), .project-mosaic .project-cover:nth-child(4) { width: 3.1cqw; height: 4.1cqw; opacity: .9; transform: none; }
+.project-mosaic .project-cover:nth-child(3) { z-index: 1; width: 4.1cqw; height: 5.3cqw; opacity: 1; transform: none; box-shadow: inset 0 1px #fff5, 0 0 14px #aadfff28, 0 5px 10px #0007; }
+.project-mosaic .project-cover:nth-child(5) { transform: rotateY(-12deg); }
+.project-mosaic .cover-logo { margin: 0; max-width: 90%; max-height: 85%; }
+@media (max-width: 600px) {
+  .project-mosaic { width: 36vw; height: 16vw; gap: .6vw; }
+  .project-mosaic .project-cover { width: 5vw; height: 8vw; }
+  .project-mosaic .project-cover:nth-child(2), .project-mosaic .project-cover:nth-child(4) { width: 6.5vw; height: 10vw; }
+  .project-mosaic .project-cover:nth-child(3) { width: 8vw; height: 13vw; }
+}
+

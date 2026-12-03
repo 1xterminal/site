@@ -1,0 +1,20 @@
+@font-face { font-family: 'Media Center'; src: url('./assets/fonts/segoe-media-center-light.woff') format('woff'); font-style: normal; font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Media Center'; src: url('./assets/fonts/segoe-media-center.woff') format('woff'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Media Center'; src: url('./assets/fonts/segoe-media-center-semibold.woff') format('woff'); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Media Center Fallback'; src: local('Segoe UI Light'), local('SegoeUI-Light'); font-style: normal; font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Media Center Fallback'; src: local('Segoe UI'), local('SegoeUI'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Media Center Fallback'; src: local('Segoe UI Semibold'), local('SegoeUI-Semibold'); font-style: normal; font-weight: 600; font-display: swap; }
+
+:root {
+  font-family: 'Media Center', 'Media Center Fallback', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.5;
+  color: #e6eef9;
+  background: #071c3d;
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+img, svg, canvas { display: block; max-width: 100%; }
+button, select { font: inherit; color: inherit; }
+button { padding: 0; background: transparent; }

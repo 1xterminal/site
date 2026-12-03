@@ -1,0 +1,18 @@
+.aero-background { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 65% 75%, #214f9c, transparent 65%), #04112c; }
+.aero-art { position: absolute; inset: -1%; width: 102%; height: 102%; max-width: none; object-fit: cover; opacity: .84; }
+.aero-background::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #010a2080, transparent 53%), linear-gradient(#03113930, transparent 45%, #000b2030); }
+.aero-background[data-library="true"] { background: radial-gradient(ellipse 68% 72% at 64% 44%, #183d7866, transparent 78%), radial-gradient(ellipse 92% 68% at 50% 112%, #0e3b9eb8, transparent 76%), #040c22; }
+.aero-background[data-library="true"] .aero-art { opacity: .1; }
+.aero-background[data-library="true"]::after { display: none; }
+.silk-wave { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.silk-wave[data-ready="true"] { opacity: 1; }
+.aero-background:has(.silk-wave[data-ready="true"]) .aero-art { display: none; }
+.aero-ribbons { display: none; position: absolute; left: -2%; top: 45.6%; width: 104%; max-width: none; height: 56.4%; opacity: .55; }
+.aero-background[data-library="true"] .silk-wave:not([data-ready="true"]) + .aero-ribbons { display: block; }
+@media (max-width: 700px) {
+  .aero-art { object-position: 58% center; opacity: .7; }
+  .aero-background::after { background: linear-gradient(#010a20b3, transparent 30%), linear-gradient(90deg, #010a2070, #03113918 65%), linear-gradient(transparent 65%, #010a2050); }
+  .aero-ribbons { left: -36%; width: 172%; }
+}
+@media (prefers-contrast: more) { .aero-art, .silk-wave { opacity: .2 !important; } .aero-background { background: #061128; } }
+@media (forced-colors: active) { .aero-background { display: none; } }

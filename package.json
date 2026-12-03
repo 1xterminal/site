@@ -1,0 +1,32 @@
+{
+  "name": "personal-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check:architecture && tsc -b && vite build",
+    "lint": "npm run check:architecture && oxlint",
+    "typecheck": "tsc -b",
+    "check:architecture": "node scripts/check-architecture.ts",
+    "check:performance": "node scripts/performance.check.mjs",
+    "check:browser": "node scripts/browser.check.mjs",
+    "check:all": "npm run typecheck && npm test && npm run lint && npm run build && npm run check:performance && npm run check:browser",
+    "test": "node scripts/check-architecture.ts --self-test && node src/features/project-library/model/projectBrowse.check.ts && node scripts/navigation.check.mjs && node src/features/aero-background/longhorn/scene.check.ts && node src/features/aero-background/model/renderQuality.check.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "oxlint": "^1.81.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}

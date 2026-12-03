@@ -1,0 +1,32 @@
+.media-page { position: absolute; inset: 0; overflow: auto; padding: max(92px, 12svh) 12% 6svh 14%; color: white; scrollbar-width: thin; }
+.back-control { position: absolute; top: 2.5%; left: 2%; width: clamp(36px, 3cqw, 52px); height: clamp(36px, 3cqw, 52px); display: grid; place-items: center; border-radius: 50%; border: 1px solid #93cbe9; padding: 0; cursor: pointer; color: white; background: radial-gradient(ellipse at 38% 12%, #daf7ff, transparent 55%), linear-gradient(#2689bd, #0c305f); box-shadow: inset 0 1px 1px #fff8, 0 2px 8px #0008; }
+.back-control svg { width: 67%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.back-control:hover { filter: brightness(1.2); }
+.page-heading { position: relative; margin: 0; view-transition-name: page-title; }
+.page-heading p { margin: 0 0 .35em; color: #a8cce7; font-size: clamp(12px, 1.2cqw, 20px); }
+.page-heading h1 { margin: 0; font-size: clamp(36px, 4.7cqw, 76px); font-weight: 200; letter-spacing: -.04em; line-height: 1.1; text-shadow: 0 2px 8px #00132a; }
+.page-heading h1:focus { outline: none; text-shadow: 0 0 12px #c2edff70; }
+.page-heading .page-summary { max-width: 46rem; margin: 1rem 0 0; color: #e4effb; font-size: clamp(16px, 1.5cqw, 22px); line-height: 1.5; }
+.page-body { position: relative; margin-top: 2.2rem; padding-top: 2rem; border-top: 1px solid #b6e0ff38; display: grid; gap: 4cqw; view-transition-name: page-body; }
+.page-body::before { content: ''; position: absolute; top: 0; left: 0; width: min(26rem, 100%); height: 1px; background: linear-gradient(90deg, #dff6ff99, transparent); pointer-events: none; }
+.page-copy { min-width: 0; max-width: 64rem; font-size: clamp(15px, 1.45cqw, 22px); font-weight: 400; line-height: 1.6; text-shadow: 0 1px 6px #020c2299; }
+.page-copy p { max-width: 68ch; margin: 0 0 1.1em; color: #e4effb; }
+.page-copy h2 { margin: 1.2em 0 .45em; color: white; font-size: 1.1em; font-weight: 300; }
+.page-copy ul { max-width: 68ch; padding-left: 1.1em; margin: 0 0 1.3em; color: #d8e8f7; }
+.page-copy li + li { margin-top: .35em; }
+.page-stack { color: #b8d9ed; font-size: .8em; margin-top: 1.4em; }
+.page-links { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.5em; }
+.page-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: .55em 1.25em; color: white; text-decoration: none; font-size: .85em; border: 1px solid #a8dcf8aa; border-radius: 4px; background: radial-gradient(ellipse 80% 45% at 50% 0%, #e0f7ff38, transparent 75%), linear-gradient(#2e6fa370, #0d2f5e88); box-shadow: inset 0 1px 0 #ffffff66, 0 3px 12px #010b2255; overflow-wrap: anywhere; transition: background .18s ease, box-shadow .18s ease; }
+.page-links a:hover { background: radial-gradient(ellipse 80% 45% at 50% 0%, #effaff55, transparent 75%), linear-gradient(#3c8bc490, #123e75a8); box-shadow: inset 0 1px 0 #ffffff88, 0 0 16px #8ad2ff38; }
+.media-page :is(button, a):focus-visible { outline: 2px solid white; outline-offset: 5px; }
+@media (max-width: 700px) {
+  .media-page { padding: 90px 7% 2rem; }
+  .back-control { width: 44px; height: 44px; }
+  .page-heading h1 { font-size: 32px; }
+  .page-body { margin-top: 1.5rem; gap: 1.5rem; }
+  .page-copy { font-size: 15px; }
+}
+@media (max-height: 550px) and (min-width: 701px) {
+  .page-heading h1 { font-size: 32px; }
+  .page-copy { font-size: 14px; }
+}

@@ -1,0 +1,9 @@
+.project-links .primary-link { color: #071c3d; border-color: #c0ecff; background: linear-gradient(#dcf5ff, #94cceb); box-shadow: inset 0 1px 0 white, 0 0 16px #8bceff30; font-weight: 600; }
+.project-links .primary-link:hover { background: linear-gradient(white, #b2e2fa); }
+.page-copy .project-contact { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; margin: 1.5em 0 0; padding-top: 1em; border-top: 1px solid #a5d8f54d; color: #c9e0f5; font-size: .85em; }
+.project-contact a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; color: white; text-underline-offset: .25em; }
+.project-gallery-section > h2:first-child { margin-top: 0; }
+.project-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.project-gallery > :only-child { grid-column: 1 / -1; }
+.project-gallery .asset-slot img { aspect-ratio: auto; }
+@media (max-width: 600px) { .project-gallery { grid-template-columns: 1fr; gap: 1.25rem; } .project-gallery .asset-portrait { max-width: 240px; margin-inline: auto; width: 100%; } }
