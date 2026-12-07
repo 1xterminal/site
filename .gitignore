@@ -33,6 +33,14 @@ lerna-debug.log*
 test-results/
 playwright-report/
 
+# 3D caches, WIP renders, exports, and Blender working binaries
+__pycache__/
+*.pyc
+assets-3d/renders/
+assets-3d/exports/
+assets-3d/*.blend
+assets-3d/*.blend1
+
 # Editors
 .vscode/*
 !.vscode/extensions.json

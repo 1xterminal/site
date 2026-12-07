@@ -13,6 +13,7 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     await page.addInitScript(() => {
       if (localStorage.getItem('portfolio-motion') !== null) return
+      localStorage.setItem('portfolio-crt-view', 'fullscreen')
       localStorage.setItem('portfolio-motion', 'on')
       localStorage.setItem('portfolio-collection', '0')
       localStorage.setItem('portfolio-project', 'kostly')

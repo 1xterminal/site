@@ -10,9 +10,9 @@
 .aero-ribbons { display: none; position: absolute; left: -2%; top: 45.6%; width: 104%; max-width: none; height: 56.4%; opacity: .55; }
 .aero-background[data-library="true"] .silk-wave:not([data-ready="true"]) + .aero-ribbons { display: block; }
 @media (max-width: 700px) {
-  .aero-art { object-position: 58% center; opacity: .7; }
-  .aero-background::after { background: linear-gradient(#010a20b3, transparent 30%), linear-gradient(90deg, #010a2070, #03113918 65%), linear-gradient(transparent 65%, #010a2050); }
-  .aero-ribbons { left: -36%; width: 172%; }
+  :where(:root:not([data-crt-desk='true'])) .aero-art { object-position: 58% center; opacity: .7; }
+  :where(:root:not([data-crt-desk='true'])) .aero-background::after { background: linear-gradient(#010a20b3, transparent 30%), linear-gradient(90deg, #010a2070, #03113918 65%), linear-gradient(transparent 65%, #010a2050); }
+  :where(:root:not([data-crt-desk='true'])) .aero-ribbons { left: -36%; width: 172%; }
 }
 @media (prefers-contrast: more) { .aero-art, .silk-wave { opacity: .2 !important; } .aero-background { background: #061128; } }
 @media (forced-colors: active) { .aero-background { display: none; } }

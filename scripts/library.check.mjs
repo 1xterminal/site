@@ -10,7 +10,7 @@ page.on('pageerror', error => errors.push(error.message))
 const title = () => page.locator('.project-spotlight h2').textContent()
 try {
   await page.goto(origin + '/#projects')
-  await page.evaluate(() => { localStorage.setItem('portfolio-project', 'kostly'); localStorage.setItem('portfolio-project-sort', 'updated'); localStorage.setItem('portfolio-collection', '0'); localStorage.setItem('portfolio-motion', 'off') })
+  await page.evaluate(() => { localStorage.setItem('portfolio-crt-view', 'fullscreen'); localStorage.setItem('portfolio-project', 'kostly'); localStorage.setItem('portfolio-project-sort', 'updated'); localStorage.setItem('portfolio-collection', '0'); localStorage.setItem('portfolio-motion', 'off') })
   await page.reload()
   assert.equal(await title(), 'Kostly')
   assert.equal(await page.locator('.project-card').count(), 5)

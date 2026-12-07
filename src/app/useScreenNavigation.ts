@@ -26,7 +26,8 @@ export function subscribeToScreen(onChange: (screen: Screen) => void, motionOn: 
     current = next
     const update = () => flushSync(() => onChange(readScreen()))
     document.activeViewTransition?.skipTransition()
-    if (motionOn && document.startViewTransition) {
+    const { crtDesk, pocketShell } = document.documentElement.dataset
+    if (motionOn && document.startViewTransition && crtDesk !== 'true' && pocketShell !== 'true') {
       const transition = document.startViewTransition(update)
       void transition.ready.catch(() => {})
     } else update()

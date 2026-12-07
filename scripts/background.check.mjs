@@ -4,6 +4,7 @@ import { launchBrowser } from './playwright.mjs'
 const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 await context.addInitScript(() => {
+  try { localStorage.setItem('portfolio-crt-view', 'fullscreen') } catch {}
   window.probe = { draws: 0, contexts: 0, notes: 0, pulses: [], audio: null }
   const clear = CanvasRenderingContext2D.prototype.clearRect
   CanvasRenderingContext2D.prototype.clearRect = function (...args) { window.probe.draws++; return clear.apply(this, args) }
@@ -33,14 +34,12 @@ try {
   await page.locator('.aero-art').evaluate(el => el.decode())
   assert.equal(await page.locator('.silk-wave').getAttribute('data-paused'), 'false', 'Home renders original Longhorn animation')
   assert.equal(await page.locator('.aero-art').isVisible(), false, 'Image is fallback only, not active background')
-  assert.equal(await page.locator('.profile-card').evaluate(el => getComputedStyle(el).borderTopWidth), '0px', 'Profile stays frameless')
   assert.equal(await page.locator('.compact-art').first().evaluate(el => getComputedStyle(el).backgroundImage), 'none', 'Inactive glyphs stay frameless')
   assert.equal(await page.locator('.aero-art').evaluate(el => el.getAnimations().length), 0, 'No fake image-drift animation remains')
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')) })
   assert.equal(await page.locator('.silk-wave').getAttribute('data-paused'), 'true', 'Home Canvas pauses with hidden document')
   await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')) })
   assert.equal(await selected(), 'All projects')
-  assert.equal(await page.getByRole('button', { name: 'Sound on', exact: true }).getAttribute('aria-pressed'), 'true', 'Sound defaults to on')
   assert.equal((await probe()).contexts, 0, 'Audio remains unallocated before first gesture')
   await page.keyboard.press('ArrowLeft')
   assert.deepEqual((await probe()).pulses, [], 'Boundary navigation stays unlit')
@@ -59,11 +58,12 @@ try {
   await page.keyboard.press('ArrowLeft')
   assert.equal((await probe()).notes, boundary.notes, 'No sound at boundary')
   assert.deepEqual((await probe()).pulses, boundary.pulses)
+  await page.getByRole('button', { name: 'All projects', exact: true }).click()
+  await page.getByRole('region', { name: 'Project library' }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Sound on', exact: true }).getAttribute('aria-pressed'), 'true', 'Sound defaults to on')
   await page.getByRole('button', { name: 'Motion on', exact: true }).focus()
   await page.keyboard.press('ArrowRight')
   assert.deepEqual((await probe()).pulses, boundary.pulses, 'Unrelated controls do not pulse prompts')
-  await page.getByRole('button', { name: 'All projects', exact: true }).click()
-  await page.getByRole('region', { name: 'Project library' }).waitFor()
   await page.getByRole('button', { name: 'Motion on', exact: true }).click()
   assert.equal(await page.locator('.silk-wave').getAttribute('data-paused'), 'true')
   const paused = (await probe()).draws
@@ -92,7 +92,6 @@ try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     const suffix = `${viewport.width}x${viewport.height}`
-    assert.ok(await page.locator('.profile-card').evaluate(el => el.getBoundingClientRect().width <= 280.1))
     for (const item of await page.locator('.tv-rail:not([inert]) .rail-option:not(.selected)').all()) {
       const centered = await item.evaluate(el => {
         const button = el.getBoundingClientRect()
@@ -130,21 +129,21 @@ try {
   await page.locator('.media-page').waitFor()
   await page.keyboard.press('Escape')
   await page.getByRole('region', { name: 'Project library' }).waitFor()
+  await page.getByRole('button', { name: 'Sound on', exact: true }).click()
   await page.keyboard.press('Escape')
   await page.locator('.menu-screen').waitFor({ state: 'visible' })
-  await page.getByRole('button', { name: 'Sound on', exact: true }).click()
   const muted = (await probe()).notes
   await page.getByRole('button', { name: 'All projects', exact: true }).focus()
   await page.keyboard.press('ArrowRight')
   assert.equal((await probe()).notes, muted, 'Sound off suppresses notes')
   await page.reload()
   assert.equal((await probe()).contexts, 0, 'Stored sound off does not allocate audio')
+  await page.getByRole('button', { name: 'All projects', exact: true }).click()
+  await page.getByRole('region', { name: 'Project library' }).waitFor()
   assert.equal(await page.getByRole('button', { name: 'Motion off', exact: true }).getAttribute('aria-pressed'), 'false')
   await page.emulateMedia({ forcedColors: 'active' })
   assert.equal(await page.locator('.aero-background').evaluate(el => getComputedStyle(el).display), 'none')
   await page.emulateMedia({ forcedColors: 'none' })
-  await page.getByRole('button', { name: 'All projects', exact: true }).click()
-  await page.getByRole('region', { name: 'Project library' }).waitFor()
   await page.locator('.silk-wave').dispatchEvent('contextlost')
   assert.equal(await page.locator('.aero-ribbons').isVisible(), true, 'Lost context restores SVG fallback')
   await page.locator('.silk-wave').dispatchEvent('contextrestored')
@@ -162,9 +161,9 @@ try {
   const unsupported = await context.newPage()
   await unsupported.addInitScript(() => { window.AudioContext = undefined; Storage.prototype.getItem = () => { throw new Error('Storage blocked') }; Storage.prototype.setItem = () => { throw new Error('Storage blocked') } })
   await unsupported.goto(origin)
-  await unsupported.getByRole('button', { name: 'Sound on', exact: true }).click()
   await unsupported.getByRole('button', { name: 'All projects', exact: true }).click()
   await unsupported.getByRole('region', { name: 'Project library' }).waitFor()
+  await unsupported.getByRole('button', { name: 'Sound on', exact: true }).click()
   await unsupported.close()
   assert.deepEqual(errors, [])
   console.log('Console checks passed: navigation feedback, opt-in audio, lifecycle, fallback, and 3 responsive viewports.')

@@ -1,0 +1,532 @@
+/* 3D Sony Multiscan FD Trinitron Stage + Open-Source-Inspired CRT Filter */
+
+.crt-stage {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  background: #edf1f8;
+  isolation: isolate;
+  opacity: 1;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.crt-stage[data-crt-ready='false'] {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.crt-stage--zooming-in {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.20s;
+}
+
+.crt-stage--fullscreen {
+  background: #061128;
+}
+
+.crt-css3d-layer,
+.crt-webgl-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.crt-css3d-layer {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.crt-webgl-layer {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.crt-webgl-layer canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Subtle static monochrome grain over the 3D WebGL stage only (zero animation/rAF, never touches HUD) */
+.crt-webgl-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.012;
+  background-image: var(--crt-grain);
+  background-size: 96px 96px;
+}
+
+.crt-stage--power-hover {
+  cursor: pointer;
+}
+
+/* Persistent flat host (zero React remount on Desk <-> Fullscreen transitions) */
+.crt-flat-host {
+  width: 100%;
+  min-height: 100svh;
+}
+
+.crt-screen-surface--flat {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+}
+
+/* Live React portfolio surface mounted inside the 3D CRT aperture (authentic 2001 800x600 4:3 SVGA) */
+.crt-screen-surface--3d {
+  --crt-grille-opacity: 1;
+  position: relative;
+  width: 800px;
+  height: 600px;
+  container-type: size;
+  overflow: clip;
+  border-radius: 10px;
+  background: #040d21;
+  backface-visibility: hidden;
+  user-select: none;
+  pointer-events: auto;
+}
+
+/* Keep Media Center and Project Library proportioned cleanly to 800x600 SVGA for crisp readability */
+.crt-screen-surface--3d .media-center {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+
+.crt-screen-surface--3d .menu-screen {
+  --category-step: 56px;
+  --category-height: 38px;
+  --rail-height: 92px;
+  --category-gap: calc(48px + var(--rail-height) + 22px + 18px);
+  --menu-top: clamp(calc(84px + var(--active-category) * var(--category-step)), 188px, calc(600px - 36px - var(--category-height) - var(--category-gap) - (2 - var(--active-category)) * var(--category-step)));
+}
+
+.crt-screen-surface--3d .category {
+  font-size: 25px;
+}
+
+.crt-screen-surface--3d .category.active {
+  font-size: 30px;
+}
+
+.crt-screen-surface--3d .rail-option {
+  font-size: 10.5px;
+}
+
+.crt-screen-surface--3d .compact-art .tile-icon {
+  width: 52px;
+  height: 48px;
+}
+
+.crt-screen-surface--3d .menu-hint {
+  font-size: 13px;
+}
+
+.crt-screen-surface--3d .project-library {
+  --library-anchor: 49cqw;
+  --library-cover: 196px;
+  --library-top: 22%;
+}
+
+.crt-screen-surface--3d .library-toolbar h1 {
+  top: 11.5%;
+  font-size: 50px;
+  line-height: 1.05;
+}
+
+.crt-screen-surface--3d .library-folders {
+  left: 7%;
+  top: 49%;
+  width: 32%;
+}
+
+.crt-screen-surface--3d .library-folders button {
+  --collection-step: 52px;
+  --collection-indent-step: 6px;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: 20px;
+}
+
+.crt-screen-surface--3d .library-folders button.active {
+  --collection-scale: 1.15;
+}
+
+.crt-screen-surface--3d .project-grid {
+  left: 14cqw;
+}
+
+.crt-screen-surface--3d .library-spotlight {
+  top: calc(22% + 196px + 20px);
+}
+
+.crt-screen-surface--3d .project-spotlight h2 {
+  font-size: 30px;
+}
+
+.crt-screen-surface--3d .spotlight-scope {
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+
+.crt-screen-surface--3d .spotlight-description {
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.crt-screen-surface--3d .project-spotlight button {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.crt-screen-surface--3d .media-page {
+  padding: 72px 10% 36px 12%;
+}
+
+/* CRT Power Off / Warm-up phosphor collapse */
+.crt-screen-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.crt-screen-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.24s cubic-bezier(0.22, 0.85, 0.35, 1), filter 0.24s ease, opacity 0.24s ease;
+}
+
+.crt-screen-shell[data-powered='false'] .crt-screen-content {
+  transform: scaleY(0.008) scaleX(0.92);
+  filter: brightness(4.5) saturate(0.2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.crt-screen-shell[data-powered='false']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 4% at 50% 50%, rgba(180, 232, 255, 0.28), transparent 65%), #030711;
+  opacity: 1;
+  pointer-events: none;
+  z-index: 45;
+  animation: crt-power-dot 0.42s ease-out forwards;
+}
+
+@keyframes crt-power-dot {
+  0% { background: radial-gradient(ellipse 90% 5% at 50% 50%, rgba(230, 248, 255, 0.95), #030711 50%); }
+  45% { background: radial-gradient(ellipse 14% 2% at 50% 50%, rgba(210, 242, 255, 0.85), #030711 40%); }
+  100% { background: radial-gradient(ellipse 2% 1% at 50% 50%, rgba(160, 220, 255, 0), #040812 100%); }
+}
+
+.crt-power-prompt {
+  position: absolute;
+  inset: 0;
+  z-index: 48;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: rgba(180, 214, 248, 0.72);
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.crt-power-prompt:hover {
+  color: #ffffff;
+}
+
+/*
+ * Authentic Trinitron CRT Filter Overlay (Afterglow CRT / crt-skin MIT technique):
+ *  - Horizontal phosphor scanlines
+ *  - Fine vertical RGB Trinitron aperture-grille triads (scaled by projected width to avoid moire)
+ *  - Curved corner shadow-mask vignette + subtle diagonal tube glass reflection
+ */
+.crt-filter-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.crt-filter-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 6, 18, 0) 0px,
+    rgba(0, 6, 18, 0) 2px,
+    rgba(0, 6, 18, 0.24) 2px,
+    rgba(0, 6, 18, 0.24) 3px
+  );
+}
+
+.crt-filter-grille {
+  position: absolute;
+  inset: 0;
+  opacity: calc(var(--crt-grille-opacity, 1) * 0.55);
+  background: repeating-linear-gradient(
+    to right,
+    rgba(255, 64, 64, 0.10) 0px,
+    rgba(255, 64, 64, 0.10) 1px,
+    rgba(64, 255, 110, 0.08) 1px,
+    rgba(64, 255, 110, 0.08) 2px,
+    rgba(80, 160, 255, 0.11) 2px,
+    rgba(80, 160, 255, 0.11) 3px
+  );
+  mix-blend-mode: screen;
+}
+
+.crt-filter-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 92% 88% at 50% 50%, transparent 62%, rgba(2, 8, 22, 0.44) 92%, rgba(1, 5, 14, 0.78) 100%),
+    linear-gradient(128deg, rgba(220, 240, 255, 0.075) 0%, rgba(180, 218, 255, 0.025) 26%, transparent 48%);
+  box-shadow: inset 0 0 28px rgba(0, 4, 14, 0.72), inset 0 1px 0 rgba(205, 232, 255, 0.16);
+}
+
+/* Lighter subtle CRT filter when viewing in native Fullscreen */
+.crt-filter-layer--fullscreen .crt-filter-scanlines {
+  opacity: 0.42;
+}
+
+.crt-filter-layer--fullscreen .crt-filter-grille {
+  opacity: 0.16;
+}
+
+.crt-filter-layer--fullscreen .crt-filter-vignette {
+  background: radial-gradient(ellipse 96% 94% at 50% 50%, transparent 74%, rgba(2, 8, 22, 0.34) 100%);
+  box-shadow: inset 0 0 18px rgba(0, 4, 14, 0.42);
+}
+
+/* Clean frameless keycap hint: top-left in 3D Desk, top-center in Fullscreen (clear of Back & WMP bar) */
+.crt-view-hint {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  padding: 4px 6px;
+  background: transparent;
+  color: rgba(220, 236, 255, 0.84);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.crt-view-hint:hover,
+.crt-view-hint:focus-visible {
+  color: #ffffff;
+  outline: none;
+}
+
+.crt-view-hint:focus-visible .crt-view-key {
+  box-shadow: 0 0 0 2px #d9f8ff;
+}
+
+.crt-view-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(188, 222, 255, 0.42);
+  background: rgba(8, 24, 54, 0.62);
+  box-shadow: inset 0 -1px 0 rgba(0, 6, 18, 0.55);
+  color: #eef6ff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.crt-view-hint--desk {
+  left: 20px;
+  transform: none;
+  color: #3a4a6b;
+}
+
+.crt-view-hint--desk:hover,
+.crt-view-hint--desk:focus-visible {
+  color: #142244;
+}
+
+.crt-view-hint--desk .crt-view-key {
+  border: 1px solid rgba(110, 140, 212, 0.56);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 0 rgba(92, 122, 194, 0.28);
+  color: #1a2848;
+}
+
+.crt-view-hint--desk:focus-visible .crt-view-key {
+  box-shadow: 0 0 0 2px #5c88eb;
+}
+
+/* 2000s Windows Media Player 9 / Longhorn corner mini-bar (top-right in both 3D Desk and Fullscreen) */
+.wmp-mini {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 206, 255, 0.34);
+  background: linear-gradient(180deg, rgba(20, 44, 88, 0.82) 0%, rgba(6, 16, 36, 0.88) 52%, rgba(9, 24, 52, 0.84) 100%);
+  box-shadow: inset 0 1px 0 rgba(215, 238, 255, 0.28), 0 6px 20px rgba(0, 4, 14, 0.62);
+  backdrop-filter: blur(10px);
+  transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.wmp-mini--desk {
+  border: 1.5px solid rgba(114, 146, 224, 0.52);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 18px rgba(32, 52, 98, 0.10);
+}
+
+.wmp-mini--desk .wmp-viz {
+  background: rgba(22, 34, 64, 0.90);
+  border-color: rgba(114, 146, 224, 0.42);
+}
+
+.wmp-mini--desk .wmp-track-btn {
+  color: #1a2642;
+  font-weight: 500;
+}
+
+.wmp-mini--desk .wmp-track-btn:hover,
+.wmp-mini--desk .wmp-track-btn:focus-visible {
+  color: #3668dc;
+}
+
+.wmp-mini--playing {
+  border-color: rgba(114, 214, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(220, 244, 255, 0.36), 0 0 18px rgba(42, 160, 255, 0.28);
+}
+
+.wmp-orb-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(188, 232, 255, 0.65);
+  background: radial-gradient(circle at 32% 28%, #6fd4ff 0%, #1d6de0 52%, #0c3278 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.62), 0 1px 6px rgba(10, 88, 210, 0.55);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.wmp-orb-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+  filter: none;
+}
+
+.wmp-orb-btn:not(:disabled):hover,
+.wmp-orb-btn:not(:disabled):focus-visible {
+  filter: brightness(1.14);
+  outline: none;
+}
+
+.wmp-orb-btn:focus-visible {
+  box-shadow: 0 0 0 2px #d9f8ff;
+}
+
+.wmp-orb-btn:active {
+  transform: scale(0.94);
+}
+
+.wmp-icon--play {
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #ffffff;
+}
+
+.wmp-icon--pause {
+  width: 8px;
+  height: 10px;
+  border-left: 2.5px solid #ffffff;
+  border-right: 2.5px solid #ffffff;
+}
+
+.wmp-viz {
+  display: block;
+  width: 54px;
+  height: 22px;
+  border-radius: 4px;
+  background: rgba(2, 8, 20, 0.72);
+  border: 1px solid rgba(128, 186, 240, 0.22);
+}
+
+.wmp-track-btn {
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: #edf6ff;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wmp-track-btn:hover,
+.wmp-track-btn:focus-visible {
+  color: #7ee3ff;
+  outline: none;
+}
+
+.wmp-track-label--soon {
+  padding: 2px 4px;
+  color: rgba(220, 236, 255, 0.82);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.wmp-mini--desk .wmp-track-label--soon {
+  color: #465778;
+  font-weight: 500;
+}
+
+@media (forced-colors: active) {
+  .crt-filter-layer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-screen-content {
+    transition: none;
+  }
+}

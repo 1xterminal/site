@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react'
 import TileArt from './TileArt'
-import { contactProfileUrl } from '../../../shared/contact'
 import { Keycap } from '../../../shared/ui'
 import { categories, sections } from '../model/menuData'
 import { useMenuNavigation } from '../hooks/useMenuNavigation'
 import './Menu.css'
 
-type Props = { active: boolean; onOpenDetail: (id: string) => void; onOpenLibrary: (collection: number) => void; motionOn: boolean; onToggleMotion: () => void; soundOn: boolean; onToggleSound: () => void }
+type Props = { active: boolean; onOpenDetail: (id: string) => void; onOpenLibrary: (collection: number) => void; motionOn: boolean }
 type RailProps = { category: string; items: readonly string[]; item: number; direction: number; entering?: boolean; leaving?: boolean; onExit?: () => void; selectItem: (index: number, key?: string, quiet?: boolean) => void; openItem: (index: number, key?: string) => void }
 
 function MenuRail({ category, items, item, direction, entering, leaving, onExit, selectItem, openItem }: RailProps) {
@@ -31,23 +30,11 @@ function MenuRail({ category, items, item, direction, entering, leaving, onExit,
   )
 }
 
-export default function Menu({ active, onOpenDetail, onOpenLibrary, motionOn, onToggleMotion, soundOn, onToggleSound }: Props) {
+export default function Menu({ active, onOpenDetail, onOpenLibrary, motionOn }: Props) {
   const { category, direction, departing, finishDeparture, item, activeCategory, items, menuRef, selectCategory, selectItem, openItem, onWheel } = useMenuNavigation(active, onOpenLibrary, onOpenDetail, motionOn)
 
   return (
     <div className="menu-screen" onWheel={onWheel} ref={menuRef} style={{ '--active-category': category } as CSSProperties}>
-      <header className="home-hud">
-      <div className="topbar" role="group" aria-label="System preferences">
-        <button className="motion-toggle" type="button" aria-pressed={motionOn} onClick={() => { finishDeparture(); onToggleMotion() }}>Motion {motionOn ? 'on' : 'off'}</button>
-        <button className="motion-toggle" type="button" aria-pressed={soundOn} onClick={onToggleSound}>Sound {soundOn ? 'on' : 'off'}</button>
-      </div>
-      <aside className="profile-card" aria-label="Developer profile">
-        <span className="profile-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 7 5 5-5 5m7 0h7" /></svg></span>
-        <div className="profile-meta"><h1>1xterminal</h1><p>Web &amp; mobile developer</p>
-          <a href={contactProfileUrl} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        </div>
-      </aside>
-      </header>
       <nav className="categories" aria-label="Portfolio sections">
         {categories.map((name, index) => (
           <button type="button" className={index === category ? 'category active' : 'category'}

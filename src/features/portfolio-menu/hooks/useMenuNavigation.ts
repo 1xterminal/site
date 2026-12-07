@@ -38,7 +38,7 @@ export function useMenuNavigation(active: boolean, onOpenLibrary: (collection: n
     if (target === category) return
     navigationFeedback('move', key)
     const nextDirection = target > category ? 1 : -1
-    const animateRail = motionOn && !window.matchMedia('(max-width: 600px), (max-height: 550px)').matches
+    const animateRail = motionOn && (document.documentElement.dataset.crtDesk === 'true' || !window.matchMedia('(max-width: 600px), (max-height: 550px)').matches)
     setDeparting(animateRail ? { category, item, direction: nextDirection } : null)
     setDirection(nextDirection)
     setCategory(target)

@@ -6,4 +6,4 @@
 .project-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
 .project-gallery > :only-child { grid-column: 1 / -1; }
 .project-gallery .asset-slot img { aspect-ratio: auto; }
-@media (max-width: 600px) { .project-gallery { grid-template-columns: 1fr; gap: 1.25rem; } .project-gallery .asset-portrait { max-width: 240px; margin-inline: auto; width: 100%; } }
+@media (max-width: 600px) { :where(:root:not([data-crt-desk='true'])) .project-gallery { grid-template-columns: 1fr; gap: 1.25rem; } :where(:root:not([data-crt-desk='true'])) .project-gallery .asset-portrait { max-width: 240px; margin-inline: auto; width: 100%; } }

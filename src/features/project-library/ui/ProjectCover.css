@@ -27,9 +27,9 @@
 .project-mosaic .project-cover:nth-child(5) { transform: rotateY(-12deg); }
 .project-mosaic .cover-logo { margin: 0; max-width: 90%; max-height: 85%; }
 @media (max-width: 600px) {
-  .project-mosaic { width: 36vw; height: 16vw; gap: .6vw; }
-  .project-mosaic .project-cover { width: 5vw; height: 8vw; }
-  .project-mosaic .project-cover:nth-child(2), .project-mosaic .project-cover:nth-child(4) { width: 6.5vw; height: 10vw; }
-  .project-mosaic .project-cover:nth-child(3) { width: 8vw; height: 13vw; }
+  :where(:root:not([data-crt-desk='true'])) .project-mosaic { width: 36vw; height: 16vw; gap: .6vw; }
+  :where(:root:not([data-crt-desk='true'])) .project-mosaic .project-cover { width: 5vw; height: 8vw; }
+  :where(:root:not([data-crt-desk='true'])) .project-mosaic .project-cover:nth-child(2), :where(:root:not([data-crt-desk='true'])) .project-mosaic .project-cover:nth-child(4) { width: 6.5vw; height: 10vw; }
+  :where(:root:not([data-crt-desk='true'])) .project-mosaic .project-cover:nth-child(3) { width: 8vw; height: 13vw; }
 }
 

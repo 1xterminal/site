@@ -20,13 +20,13 @@
 .page-links a:hover { background: radial-gradient(ellipse 80% 45% at 50% 0%, #effaff55, transparent 75%), linear-gradient(#3c8bc490, #123e75a8); box-shadow: inset 0 1px 0 #ffffff88, 0 0 16px #8ad2ff38; }
 .media-page :is(button, a):focus-visible { outline: 2px solid white; outline-offset: 5px; }
 @media (max-width: 700px) {
-  .media-page { padding: 90px 7% 2rem; }
-  .back-control { width: 44px; height: 44px; }
-  .page-heading h1 { font-size: 32px; }
-  .page-body { margin-top: 1.5rem; gap: 1.5rem; }
-  .page-copy { font-size: 15px; }
+  :where(:root:not([data-crt-desk='true'])) .media-page { padding: 90px 7% 2rem; }
+  :where(:root:not([data-crt-desk='true'])) .back-control { width: 44px; height: 44px; }
+  :where(:root:not([data-crt-desk='true'])) .page-heading h1 { font-size: 32px; }
+  :where(:root:not([data-crt-desk='true'])) .page-body { margin-top: 1.5rem; gap: 1.5rem; }
+  :where(:root:not([data-crt-desk='true'])) .page-copy { font-size: 15px; }
 }
 @media (max-height: 550px) and (min-width: 701px) {
-  .page-heading h1 { font-size: 32px; }
-  .page-copy { font-size: 14px; }
+  :where(:root:not([data-crt-desk='true'])) .page-heading h1 { font-size: 32px; }
+  :where(:root:not([data-crt-desk='true'])) .page-copy { font-size: 14px; }
 }
