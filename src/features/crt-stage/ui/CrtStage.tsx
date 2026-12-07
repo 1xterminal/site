@@ -73,6 +73,8 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
   const sceneMode = pocketActive ? 'pocket' : 'crt'
   const active3d = (pocketActive || (desktopSupported && viewMode === 'desk')) && screenElement !== null
   const showing3d = active3d && readyMode === sceneMode
+  const returningFromFlat = pocketActive ? pocketStartZoomed : startZoomed
+  const waitingInitial3d = active3d && !showing3d && !returningFromFlat
   const reading = pocketSupported && screen === 'detail' && !pocketActive
   if (readyMode && (!active3d || readyMode !== sceneMode)) setReadyMode(null)
 
@@ -160,7 +162,13 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
 
   return (
     <>
-      <div className="crt-flat-host" data-pocket-reading={String(reading)} ref={flatHostRef} hidden={showing3d} />
+      <div className="crt-flat-host" data-pocket-reading={String(reading)} ref={flatHostRef} hidden={showing3d || waitingInitial3d} />
+
+      {waitingInitial3d && (
+        <div className="crt-loading-veil" aria-busy="true" aria-label="Loading 3D studio">
+          <span className="crt-loading-bar" aria-hidden="true" />
+        </div>
+      )}
 
       {active3d && (
         <div
@@ -219,7 +227,7 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
           )
         : children}
 
-      {desktopSupported && (
+      {desktopSupported && !waitingInitial3d && (
         <>
           <button
             type="button"

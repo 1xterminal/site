@@ -196,8 +196,8 @@ export default function CrtSceneCanvas(props: SceneCanvasProps) {
         cssObject.quaternion.copy(screenAnchor.quaternion)
         cssObject.scale.copy(screenAnchor.scale).multiplyScalar(CSS_WORLD_SCALE)
         cssScene.add(cssObject)
+        renderFrame(performance.now())
         propsRef.current.onReady()
-        scheduleFrame()
       },
       () => propsRef.current.onError(),
     )

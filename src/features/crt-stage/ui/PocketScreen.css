@@ -245,7 +245,7 @@
   .crt-screen-surface--pocket .menu-screen {
     --category-step: 40px;
     --category-height: 36px;
-    --rail-height: 70px;
+    --rail-height: 88px;
     --category-gap: calc(40px + var(--rail-height) + 34px);
     --menu-top: clamp(calc(12px + var(--active-category) * var(--category-step)), 26cqh, calc(100cqh - 14px - var(--category-height) - var(--category-gap) - (3 - var(--active-category)) * var(--category-step)));
   }

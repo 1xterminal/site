@@ -23,11 +23,27 @@ async function runCheck(origin) {
       }
     })
 
+    let releaseModel
+    const holdModel = new Promise(resolve => { releaseModel = resolve })
+    let heldOnce = false
+    await page.route('**/models/trinitron-crt.glb', async route => {
+      if (!heldOnce) {
+        heldOnce = true
+        await holdModel
+      }
+      await route.continue()
+    })
+
     await page.goto(origin)
+    await page.locator('.crt-loading-veil').waitFor({ state: 'visible', timeout: 5000 })
+    assert.equal(await page.locator('.crt-flat-host').isHidden(), true, 'Flat web UI stays hidden while 3D GLB loads')
+    assert.equal(await page.locator('.crt-view-hint').count(), 0, 'Fullscreen HUD hint does not flash before 3D desk is ready')
+    releaseModel()
     await page.evaluate(() => document.fonts.ready)
 
     // Wait for the 3D Sony Multiscan FD Trinitron GLB to finish loading & snapping CSS3D
     await page.locator('.crt-stage[data-crt-mode="crt"][data-crt-ready="true"]').waitFor({ timeout: 10000 })
+    assert.equal(await page.locator('.crt-loading-veil').count(), 0, 'Loading veil clears once 3D GLB renders')
     await page.waitForTimeout(450)
 
     const screenBounds = () => page.locator('.crt-screen-surface--3d').boundingBox()
