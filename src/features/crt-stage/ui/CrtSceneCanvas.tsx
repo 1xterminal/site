@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js'
-import { DESK_CAMERA_POSE, FOCUS_CAMERA_POSE, ZOOM_CAMERA_POSE, clampParallax, grilleOpacityForWidth } from '../model/crtView'
+import { DESK_CAMERA_POSE, ZOOM_CAMERA_POSE, clampParallax, grilleOpacityForWidth } from '../model/crtView'
 import { createSceneRenderers, createStudioEnvironment, disposeObjectTree, loadSceneModel, resizeSceneProjection, type LoadedCrtHandles } from './crtSceneSetup'
 import { stepScenePracticals } from './crtSceneMaterials'
-import { createPocketButtonPress, setPocketPose, type SceneCanvasProps } from './pocketSceneMotion'
+import { createPocketButtonPress, resolveDesiredCameraPose, setApertureFillPose, setPocketPose, type SceneCanvasProps } from './pocketSceneMotion'
 import type { PocketCommand } from './pocketControls'
 
 const CSS_WORLD_SCALE = 1000
@@ -86,7 +86,7 @@ export default function CrtSceneCanvas(props: SceneCanvasProps) {
       const height = glHost.clientHeight || window.innerHeight
       resizeSceneProjection(camera, cssCamera, width, height, sceneMode)
       if (pocket && !handles)
-        setPocketPose(camera.position, currentLookAt, camera.aspect, null, false)
+        setPocketPose(camera.position, currentLookAt, camera, null, false)
       glRenderer.setSize(width, height, false)
       cssRenderer.setSize(width, height)
       studio.resizeDust(glRenderer.domElement.height)
@@ -190,7 +190,9 @@ export default function CrtSceneCanvas(props: SceneCanvasProps) {
         if (disposed) return
         handles = loaded
         screenElement.className = 'crt-screen-surface crt-screen-surface--' + (pocket ? 'pocket' : '3d')
-        if (pocket) setPocketPose(camera.position, currentLookAt, camera.aspect, screenAnchor, propsRef.current.startZoomed)
+        if (resizePending) updateSize()
+        if (propsRef.current.startZoomed) setApertureFillPose(camera.position, currentLookAt, camera, screenAnchor, pocket)
+        else if (pocket) setPocketPose(camera.position, currentLookAt, camera, screenAnchor, false)
         cssObject = new CSS3DObject(screenElement)
         cssObject.position.copy(screenAnchor.position).multiplyScalar(CSS_WORLD_SCALE)
         cssObject.quaternion.copy(screenAnchor.quaternion)
@@ -238,25 +240,18 @@ export default function CrtSceneCanvas(props: SceneCanvasProps) {
       navPulse = Math.max(0, navPulse - dt * 2.4)
 
       const live = propsRef.current
-      const pose = live.zooming
-        ? ZOOM_CAMERA_POSE
-        : live.focused
-          ? FOCUS_CAMERA_POSE
-          : DESK_CAMERA_POSE
-      const parallax = live.zooming ? 0 : live.focused ? 0.55 : 1.0
-      desiredPos.set(
-        pose.position[0] + pointerSmooth.x * 0.052 * parallax,
-        pose.position[1] - pointerSmooth.y * 0.022 * parallax,
-        pose.position[2],
+      resolveDesiredCameraPose(
+        desiredPos,
+        desiredTarget,
+        camera,
+        handles ? screenAnchor : null,
+        pocket,
+        live.focused,
+        live.zooming,
+        pointerSmooth.x,
+        pointerSmooth.y,
       )
-      desiredTarget.set(
-        pose.target[0] + pointerSmooth.x * 0.005 * parallax,
-        pose.target[1] - pointerSmooth.y * 0.003 * parallax,
-        pose.target[2],
-      )
-
-      if (pocket) setPocketPose(desiredPos, desiredTarget, camera.aspect, screenAnchor, live.zooming)
-      const camDamp = 1 - Math.exp(-(live.zooming ? 6.8 : 4.6) * dt)
+      const camDamp = 1 - Math.exp(-(live.zooming ? 9.6 : 4.6) * dt)
       camera.position.lerp(desiredPos, camDamp)
       currentLookAt.lerp(desiredTarget, camDamp)
 

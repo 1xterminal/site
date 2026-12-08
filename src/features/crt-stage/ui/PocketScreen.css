@@ -1,21 +1,22 @@
-/* Inside the pocket display: cut ALL helper & secondary text for crisp, self-evident layouts */
+/* Inside the pocket display: cut ALL helper, secondary, and tiny toggle clutter for crisp legibility */
 .crt-screen-surface--pocket .menu-hint,
 .crt-screen-surface--pocket .library-touch,
 .crt-screen-surface--pocket .library-keyboard,
 .crt-screen-surface--pocket .spotlight-scope,
-.crt-screen-surface--pocket .spotlight-description {
+.crt-screen-surface--pocket .spotlight-description,
+.crt-screen-surface--pocket .motion-control {
   display: none !important;
 }
 
 .crt-screen-surface--pocket .menu-screen {
-  --category-step: 48px;
-  --category-height: 44px;
-  --rail-item-width: 96px;
-  --rail-expanded-extra: 58px;
-  --rail-gap: 12px;
-  --rail-height: 86px;
-  --category-gap: calc(48px + var(--rail-height) + 46px);
-  --menu-top: clamp(calc(22px + var(--active-category) * var(--category-step)), 30cqh, calc(100cqh - 24px - var(--category-height) - var(--category-gap) - (3 - var(--active-category)) * var(--category-step)));
+  --category-step: 44px;
+  --category-height: 40px;
+  --rail-item-width: 112px;
+  --rail-expanded-extra: 62px;
+  --rail-gap: 14px;
+  --rail-height: 88px;
+  --category-gap: calc(44px + var(--rail-height) + 40px);
+  --menu-top: clamp(calc(14px + var(--active-category) * var(--category-step)), 25cqh, calc(100cqh - 16px - var(--category-height) - var(--category-gap) - (3 - var(--active-category)) * var(--category-step)));
   display: block;
   padding: 0;
   overflow: hidden;
@@ -66,11 +67,11 @@
   flex-shrink: 0;
   translate: none !important;
   scroll-snap-align: start;
-  font-size: 13px;
+  font-size: 17px;
 }
 
 .crt-screen-surface--pocket .rail-option .selected-label {
-  font-size: 14.5px;
+  font-size: 19px;
 }
 
 .crt-screen-surface--pocket .rail-option > span:last-child {
@@ -138,14 +139,14 @@
 .crt-screen-surface--pocket .library-toolbar h1 {
   position: static;
   margin: 0;
-  font-size: 32px;
+  font-size: 34px;
   line-height: 1.05;
 }
 
 .crt-screen-surface--pocket .library-browse {
   top: 10px;
   right: 14px;
-  font-size: 12.5px;
+  font-size: 15px;
 }
 
 .crt-screen-surface--pocket .library-folders {
@@ -171,7 +172,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 4px 0;
-  font-size: 15.5px;
+  font-size: 19px;
   transform: none;
 }
 
@@ -212,16 +213,16 @@
 
 .crt-screen-surface--pocket .project-spotlight h2 {
   margin: 0;
-  font-size: 23px;
+  font-size: 27px;
 }
 
 .crt-screen-surface--pocket .project-spotlight button {
-  margin-top: 2px;
-  padding: 0 14px;
+  margin-top: 4px;
+  padding: 0 16px;
   border: 1px solid #a8dcf899;
   border-radius: 6px;
   background: linear-gradient(#2e6fa370, #0d2f5e88);
-  font-size: 14.5px;
+  font-size: 18px;
 }
 
 .crt-screen-surface--pocket .library-footer {
@@ -233,34 +234,35 @@
 
 .crt-screen-surface--pocket .library-controls {
   width: 100%;
+  justify-content: center;
   margin-left: 0;
-  gap: 8px;
+  gap: 14px;
 }
 
-.crt-screen-surface--pocket .library-controls .motion-control:first-of-type {
-  margin-left: auto;
+.crt-screen-surface--pocket .library-count {
+  font-size: 18px;
 }
 
 @container (max-height: 440px) {
   .crt-screen-surface--pocket .menu-screen {
-    --category-step: 40px;
-    --category-height: 36px;
+    --category-step: 42px;
+    --category-height: 38px;
     --rail-height: 88px;
-    --category-gap: calc(40px + var(--rail-height) + 34px);
-    --menu-top: clamp(calc(12px + var(--active-category) * var(--category-step)), 26cqh, calc(100cqh - 14px - var(--category-height) - var(--category-gap) - (3 - var(--active-category)) * var(--category-step)));
+    --category-gap: calc(44px + var(--rail-height) + 40px);
+    --menu-top: clamp(calc(12px + var(--active-category) * var(--category-step)), 24cqh, calc(100cqh - 14px - var(--category-height) - var(--category-gap) - (3 - var(--active-category)) * var(--category-step)));
   }
 
   .crt-screen-surface--pocket .category {
-    min-height: 36px;
-    font-size: 25px;
+    min-height: 38px;
+    font-size: 27px;
   }
 
   .crt-screen-surface--pocket .category.active {
-    font-size: 29px;
+    font-size: 32px;
   }
 
   .crt-screen-surface--pocket .tv-rail {
-    top: calc(var(--menu-top) + 38px);
+    top: calc(var(--menu-top) + 40px);
   }
 }
 
@@ -277,9 +279,7 @@
 .crt-screen-surface--pocket .media-center { height: 100%; container-type: size; }
 .crt-screen-surface--pocket .rail-leave { display: none; }
 
-.crt-flat-host[data-pocket-reading='true'] { animation: pocket-reading-in .18s ease-out both; }
 .crt-flat-host[data-pocket-reading='true'] .media-page { overflow-y: auto; overscroll-behavior: contain; }
-@keyframes pocket-reading-in { from { opacity: 0; } }
 
 .pocket-access-controls button:not(:focus-visible) {
   position: absolute;

@@ -17,20 +17,20 @@ export type CameraPose = {
   readonly fov: number
 }
 
-/** Desk framing keeps the CD fan and cable sweep visible around the CRT silhouette. */
+/** Desk framing keeps the CD fan, Yamaha burner, and cable sweep visible while maximizing CRT legibility. */
 export const DESK_CAMERA_POSE: CameraPose = {
-  position: [-0.69, 0.45, 1.60],
-  target: [-0.024, 0.231, 0.035],
+  position: [-0.60, 0.415, 1.46],
+  target: [-0.02, 0.236, 0.035],
   fov: 23.0,
 }
 
 /**
- * 3 AM chair lean-in when browsing Projects or inspecting details:
- * swings smoother and closer toward the Trinitron glass for effortless reading while keeping real 3D CRT depth.
+ * Chair lean-in when browsing Projects:
+ * brings the Sony G400 glass ~24% closer for comfortable reading while keeping real 3D CRT framing.
  */
 export const FOCUS_CAMERA_POSE: CameraPose = {
-  position: [-0.42, 0.375, 1.53],
-  target: [-0.035, 0.23, 0.035],
+  position: [-0.30, 0.345, 1.24],
+  target: [-0.015, 0.252, 0.035],
   fov: 23.0,
 }
 

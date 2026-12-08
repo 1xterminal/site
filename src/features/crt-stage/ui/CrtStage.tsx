@@ -9,7 +9,8 @@ import './PocketScreen.css'
 
 const CrtSceneCanvas = lazy(() => import('./CrtSceneCanvas'))
 
-const ZOOM_IN_DURATION_MS = 460
+const ZOOM_IN_DURATION_MS = 390
+const FLAT_SETTLE_MS = 240
 
 type Props = {
   motionOn: boolean
@@ -58,7 +59,8 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
   } = useCrtPreferences(motionOn)
 
   const [zoomingToFullscreen, setZoomingToFullscreen] = useState(false)
-  const [startZoomed, setStartZoomed] = useState(false)
+  const [enteringFlat, setEnteringFlat] = useState(false)
+  const [startZoomed, setStartZoomed] = useState(screen === 'detail')
   const [readyMode, setReadyMode] = useState<SceneMode | null>(null)
   const [pocketStartZoomed, setPocketStartZoomed] = useState(screen === 'detail')
   const [interactiveHover, setInteractiveHover] = useState(false)
@@ -68,25 +70,35 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
   const [screenElement] = useState<HTMLDivElement | null>(createPersistentScreenHost)
 
   const pocketSupported = !desktopSupported && webglAvailable && motionOn && !forcedColors && storedView !== 'fullscreen'
+  const deskSupported = desktopSupported && viewMode === 'desk'
   const pocketZooming = pocketSupported && screen === 'detail' && readyMode === 'pocket'
+  const crtDetailZooming = deskSupported && screen === 'detail' && readyMode === 'crt' && !zoomingToFullscreen
   const pocketActive = pocketSupported && (screen !== 'detail' || pocketZooming)
+  const crtActive = deskSupported && (screen !== 'detail' || crtDetailZooming)
   const sceneMode = pocketActive ? 'pocket' : 'crt'
-  const active3d = (pocketActive || (desktopSupported && viewMode === 'desk')) && screenElement !== null
+  const active3d = (pocketActive || crtActive) && screenElement !== null
   const showing3d = active3d && readyMode === sceneMode
   const returningFromFlat = pocketActive ? pocketStartZoomed : startZoomed
   const waitingInitial3d = active3d && !showing3d && !returningFromFlat
-  const reading = pocketSupported && screen === 'detail' && !pocketActive
+  const reading = (pocketSupported || deskSupported) && screen === 'detail' && !active3d
   if (readyMode && (!active3d || readyMode !== sceneMode)) setReadyMode(null)
 
-  // Keep the same React screen through the camera zoom; deep links open directly in reading mode.
+  // Keep the same React screen through the camera zoom into detail reading on both desktop and mobile.
+  const detailZooming = pocketZooming || crtDetailZooming
   useEffect(() => {
-    if (!pocketZooming) return
+    if (!detailZooming) return
     const timer = window.setTimeout(() => {
-      setPocketStartZoomed(true)
+      if (pocketZooming) setPocketStartZoomed(true)
+      else setStartZoomed(true)
+      setEnteringFlat(true)
       setReadyMode(null)
+      transitionTimerRef.current = window.setTimeout(() => {
+        transitionTimerRef.current = null
+        setEnteringFlat(false)
+      }, FLAT_SETTLE_MS)
     }, ZOOM_IN_DURATION_MS)
     return () => window.clearTimeout(timer)
-  }, [pocketZooming])
+  }, [detailZooming, pocketZooming])
 
   const clearTransitionTimer = useCallback(() => {
     if (transitionTimerRef.current !== null) {
@@ -102,6 +114,7 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
     setStartZoomed(false)
     if (!motionOn || !showing3d) {
       setZoomingToFullscreen(false)
+      setEnteringFlat(false)
       setReadyMode(null)
       setViewMode('fullscreen')
       return
@@ -109,15 +122,21 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
     setZoomingToFullscreen(true)
     transitionTimerRef.current = window.setTimeout(() => {
       transitionTimerRef.current = null
+      setEnteringFlat(true)
       setViewMode('fullscreen')
       setZoomingToFullscreen(false)
       setReadyMode(null)
+      transitionTimerRef.current = window.setTimeout(() => {
+        transitionTimerRef.current = null
+        setEnteringFlat(false)
+      }, FLAT_SETTLE_MS)
     }, ZOOM_IN_DURATION_MS)
   }, [clearTransitionTimer, motionOn, showing3d, setViewMode])
 
   const exitFullscreen = useCallback(() => {
     clearTransitionTimer()
     setZoomingToFullscreen(false)
+    setEnteringFlat(false)
     setStartZoomed(motionOn)
     setReadyMode(null)
     setViewMode('desk')
@@ -162,7 +181,13 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
 
   return (
     <>
-      <div className="crt-flat-host" data-pocket-reading={String(reading)} ref={flatHostRef} hidden={showing3d || waitingInitial3d} />
+      <div
+        className="crt-flat-host"
+        data-pocket-reading={String(reading)}
+        data-crt-entering={String(enteringFlat)}
+        ref={flatHostRef}
+        hidden={showing3d || waitingInitial3d}
+      />
 
       {waitingInitial3d && (
         <div className="crt-loading-veil" aria-busy="true" aria-label="Loading 3D studio">
@@ -176,10 +201,11 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
           className={
             'crt-stage' +
             (interactiveHover ? ' crt-stage--power-hover' : '') +
-            (zoomingToFullscreen || pocketZooming ? ' crt-stage--zooming-in' : '')
+            (zoomingToFullscreen || detailZooming ? ' crt-stage--zooming-in' : '')
           }
           data-crt-mode={sceneMode}
           data-crt-ready={String(showing3d)}
+          data-crt-from-flat={String(returningFromFlat)}
         >
           <Suspense fallback={null}>
             <CrtSceneCanvas
@@ -189,10 +215,14 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
               screenElement={screenElement}
               flatHostRef={flatHostRef}
               focused={focused}
-              zooming={zoomingToFullscreen || pocketZooming}
+              zooming={zoomingToFullscreen || detailZooming}
               startZoomed={pocketActive ? pocketStartZoomed : startZoomed}
               powered={pocketActive || powered}
-              onReady={() => { setReadyMode(sceneMode); if (pocketActive) setPocketStartZoomed(false) }}
+              onReady={() => {
+                setReadyMode(sceneMode)
+                if (pocketActive) setPocketStartZoomed(false)
+                else setStartZoomed(false)
+              }}
               onError={() => {
                 setReadyMode(null)
                 markWebglLost()
@@ -229,18 +259,20 @@ export function CrtStage({ motionOn, focused = false, screen = 'menu', onBack, o
 
       {desktopSupported && !waitingInitial3d && (
         <>
-          <button
-            type="button"
-            className={'crt-view-hint' + (showing3d && !zoomingToFullscreen ? ' crt-view-hint--desk' : '')}
-            onClick={() => {
-              if (viewMode === 'desk' && !zoomingToFullscreen) enterFullscreen()
-              else exitFullscreen()
-            }}
-          >
-            <kbd className="crt-view-key">{showing3d && !zoomingToFullscreen ? 'F11' : 'Esc'}</kbd>
-            <span>{showing3d && !zoomingToFullscreen ? 'Fullscreen' : 'Exit fullscreen'}</span>
-          </button>
-          <WmpMiniWidget desk={showing3d && !zoomingToFullscreen} />
+          {!reading && (
+            <button
+              type="button"
+              className={'crt-view-hint' + (showing3d && !zoomingToFullscreen && !detailZooming ? ' crt-view-hint--desk' : '')}
+              onClick={() => {
+                if (viewMode === 'desk' && !zoomingToFullscreen) enterFullscreen()
+                else exitFullscreen()
+              }}
+            >
+              <kbd className="crt-view-key">{showing3d && !zoomingToFullscreen && !detailZooming ? 'F11' : 'Esc'}</kbd>
+              <span>{showing3d && !zoomingToFullscreen && !detailZooming ? 'Fullscreen' : 'Exit fullscreen'}</span>
+            </button>
+          )}
+          <WmpMiniWidget desk={showing3d && !zoomingToFullscreen && !detailZooming} />
         </>
       )}
     </>

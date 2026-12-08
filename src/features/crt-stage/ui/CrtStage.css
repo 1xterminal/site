@@ -58,10 +58,27 @@
   100% { transform: translateX(240%); }
 }
 
-.crt-stage--zooming-in {
-  opacity: 0;
+.crt-stage[data-crt-from-flat='true'] {
+  transition: none;
+}
+
+.crt-stage::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 5;
   pointer-events: none;
-  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.20s;
+  background: #061128;
+  opacity: 0;
+}
+
+.crt-stage--zooming-in {
+  pointer-events: none;
+}
+
+.crt-stage--zooming-in::after {
+  opacity: 0.42;
+  transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1) 0.22s;
 }
 
 .crt-stage--fullscreen {
@@ -110,6 +127,23 @@
 .crt-flat-host {
   width: 100%;
   min-height: 100svh;
+  background: #061128;
+  overflow-x: clip;
+}
+
+.crt-flat-host[data-crt-entering='true'] > .crt-screen-surface--flat {
+  animation: crt-fullscreen-settle 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes crt-fullscreen-settle {
+  from {
+    opacity: 0.72;
+    transform: scale(1.028);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .crt-screen-surface--flat {
@@ -141,23 +175,30 @@
 }
 
 .crt-screen-surface--3d .menu-screen {
-  --category-step: 56px;
-  --category-height: 38px;
-  --rail-height: 92px;
-  --category-gap: calc(48px + var(--rail-height) + 22px + 18px);
-  --menu-top: clamp(calc(84px + var(--active-category) * var(--category-step)), 188px, calc(600px - 36px - var(--category-height) - var(--category-gap) - (2 - var(--active-category)) * var(--category-step)));
+  --category-step: 58px;
+  --category-height: 40px;
+  --rail-item-width: 108px;
+  --rail-expanded-extra: 72px;
+  --rail-gap: 18px;
+  --rail-height: 94px;
+  --category-gap: calc(52px + var(--rail-height) + 34px + 18px);
+  --menu-top: clamp(calc(76px + var(--active-category) * var(--category-step)), 176px, calc(600px - 42px - var(--category-height) - var(--category-gap) - (2 - var(--active-category)) * var(--category-step)));
 }
 
 .crt-screen-surface--3d .category {
-  font-size: 25px;
+  font-size: 28px;
 }
 
 .crt-screen-surface--3d .category.active {
-  font-size: 30px;
+  font-size: 34px;
 }
 
 .crt-screen-surface--3d .rail-option {
-  font-size: 10.5px;
+  font-size: 15px;
+}
+
+.crt-screen-surface--3d .rail-option .selected-label {
+  font-size: 17px;
 }
 
 .crt-screen-surface--3d .compact-art .tile-icon {
@@ -166,17 +207,17 @@
 }
 
 .crt-screen-surface--3d .menu-hint {
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .crt-screen-surface--3d .project-library {
   --library-anchor: 49cqw;
-  --library-cover: 196px;
-  --library-top: 22%;
+  --library-cover: 192px;
+  --library-top: 21%;
 }
 
 .crt-screen-surface--3d .library-toolbar h1 {
-  top: 11.5%;
+  top: 11%;
   font-size: 50px;
   line-height: 1.05;
 }
@@ -184,19 +225,19 @@
 .crt-screen-surface--3d .library-folders {
   left: 7%;
   top: 49%;
-  width: 32%;
+  width: 33%;
 }
 
 .crt-screen-surface--3d .library-folders button {
   --collection-step: 52px;
-  --collection-indent-step: 6px;
+  --collection-indent-step: 5px;
   min-height: 44px;
   padding: 4px 0;
-  font-size: 20px;
+  font-size: 22.5px;
 }
 
 .crt-screen-surface--3d .library-folders button.active {
-  --collection-scale: 1.15;
+  --collection-scale: 1.14;
 }
 
 .crt-screen-surface--3d .project-grid {
@@ -204,26 +245,30 @@
 }
 
 .crt-screen-surface--3d .library-spotlight {
-  top: calc(22% + 196px + 20px);
+  top: calc(21% + 192px + 18px);
 }
 
 .crt-screen-surface--3d .project-spotlight h2 {
-  font-size: 30px;
+  font-size: 33px;
 }
 
 .crt-screen-surface--3d .spotlight-scope {
-  margin-bottom: 10px;
-  font-size: 13.5px;
+  margin-bottom: 8px;
+  font-size: 15px;
 }
 
 .crt-screen-surface--3d .spotlight-description {
-  font-size: 14.5px;
-  line-height: 1.45;
+  font-size: 16.5px;
+  line-height: 1.42;
 }
 
 .crt-screen-surface--3d .project-spotlight button {
-  margin-top: 8px;
-  font-size: 15px;
+  margin-top: 6px;
+  font-size: 17px;
+}
+
+.crt-screen-surface--3d .library-footer {
+  font-size: 14px;
 }
 
 .crt-screen-surface--3d .media-page {

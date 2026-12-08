@@ -130,6 +130,14 @@ async function runCheck(origin) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.waitForTimeout(250)
 
+    // Verify opening a project detail on Desktop CRT automatically zooms seamlessly into Fullscreen reading, and Escape returns to 3D CRT
+    await page.getByRole('button', { name: 'Explore project', exact: true }).click()
+    await page.locator('.crt-flat-host[data-pocket-reading="true"] .media-page').waitFor({ timeout: 5000 })
+    assert.equal(await page.locator('.crt-stage').count(), 0, 'Desktop detail page auto-zooms to full-screen reading')
+    await page.keyboard.press('Escape')
+    await page.locator('.crt-stage[data-crt-mode="crt"][data-crt-ready="true"]').waitFor({ timeout: 10000 })
+    await page.waitForTimeout(300)
+
     // Verify F11 enters fullscreen smoothly, Esc Exit fullscreen hint appears, and Escape backs out Projects -> Start -> 3D CRT desk
     await page.keyboard.press('F11')
     await page.locator('.crt-stage').waitFor({ state: 'detached', timeout: 3000 })
@@ -180,9 +188,9 @@ async function runCheck(origin) {
 
       // Deliberately use viewport coordinates on the visible iPAQ centered oval rocker, not the accessible proxy.
       if (width === 390) {
-        await phone.touchscreen.tap(162, 545)
+        await phone.touchscreen.tap(154, 582)
         assert.equal(await category.textContent(), 'Skills', 'Raycast D-pad Down advances category')
-        await phone.touchscreen.tap(162, 505)
+        await phone.touchscreen.tap(154, 538)
         assert.equal(await category.textContent(), 'Projects', 'Raycast D-pad Up returns to Projects')
       }
       await phone.getByRole('button', { name: 'All projects', exact: true }).tap()
@@ -192,13 +200,13 @@ async function runCheck(origin) {
       }
       assert.equal(await phone.getByRole('button', { name: 'Back', exact: true }).isDisabled(), false)
       assert.equal(await phone.locator('.library-count').textContent(), '1 / 5', 'Kostly starts selected')
-      if (width === 390) await phone.touchscreen.tap(188, 525)
+      if (width === 390) await phone.touchscreen.tap(188, 558)
       else await phone.getByRole('button', { name: 'Next project', exact: true }).tap()
       assert.equal(await phone.locator('.library-count').textContent(), '2 / 5')
       await capture('projects')
       // Open Kostly for a detail frame containing both full-size copy and a screenshot.
       await phone.getByRole('button', { name: 'Previous project', exact: true }).tap()
-      if (width === 390) await phone.touchscreen.tap(162, 525)
+      if (width === 390) await phone.touchscreen.tap(154, 558)
       else await phone.getByRole('button', { name: /Explore project/ }).tap()
       await ready.locator('.media-page').waitFor({ timeout: 5000 })
       await reading.waitFor()
